@@ -1,0 +1,61 @@
+@model UserRequest.Models.User
+
+@{
+    ViewData["Title"] = "Edit User Role";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-user-edit"></i> Edit User Role</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditUserRoles" method="post">
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input class="form-control" value="@Model.FirstName @Model.FathersName @Model.GFatherName" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" value="@Model.Email" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Current Role</label>
+                            <input class="form-control" value="@Model.SystemRole" disabled />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">New Role</label>
+                            <select name="systemRole" class="form-select">
+                                <option value="BranchUser" selected="@(Model.SystemRole == SystemRole.BranchUser)">Branch User</option>
+                                <option value="BranchManager" selected="@(Model.SystemRole == SystemRole.BranchManager)">Branch Manager</option>
+                                <option value="District" selected="@(Model.SystemRole == SystemRole.District)">District</option>
+                                <option value="HOIT_MB" selected="@(Model.SystemRole == SystemRole.HOIT_MB)">HOIT - Mobile Banking</option>
+                                <option value="HOIT_CBS" selected="@(Model.SystemRole == SystemRole.HOIT_CBS)">HOIT - CBS</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" name="isActive" value="true" class="form-check-input" 
+                                   id="isActive" @(Model.IsActive ? "checked" : "") />
+                            <label class="form-check-label" for="isActive">Active Account</label>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="UserManagement" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

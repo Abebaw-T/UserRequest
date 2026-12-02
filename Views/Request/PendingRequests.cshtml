@@ -1,0 +1,206 @@
+@model IEnumerable<UserRequest.Models.Request>
+
+@{
+    ViewData["Title"] = "Pending Requests";
+    var currentRole = ViewBag.CurrentRole ?? "User";
+    var currentFilter = ViewBag.SystemTypeFilter as string; 
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0"><i class="fas fa-tasks"></i> Pending Requests</h4>
+                </div>
+                <div class="card-body">
+                    @if (currentRole?.ToString() == "HOIT")
+                    {
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Filter by System:</label>
+                                <select id="systemFilter" class="form-select" onchange="applyFilter()">
+                                    <option value="" selected="@(string.IsNullOrEmpty(currentFilter))">All Systems</option>
+                                    <option value="MobileBanking" selected="@(currentFilter == "MobileBanking")">Mobile
+                                        Banking</option>
+                                    <option value="CBS" selected="@(currentFilter == "CBS")">CBS - Bankers Realm</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <a asp-action="PendingRequests" class="btn btn-secondary w-100">Clear Filter</a>
+                            </div>
+                        </div>
+                    }
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-check-circle display-4 d-block mb-3 text-success"></i>
+                            <p class="mb-0">No pending requests found!</p>
+                            <small>All requests have been processed.</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Request #</th>
+                                        <th>Requester</th>
+                                        <th>Type</th>
+                                        <th>Requested Role</th>
+                                        <th>Current Level</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var request in Model)
+                                    {
+                                        var statusClass = request.Status == RequestStatus.Pending ? "bg-warning text-dark" :
+                                        request.Status == RequestStatus.Approved ? "bg-info" :
+                                        request.Status == RequestStatus.Completed ? "bg-success" :
+                                        request.Status == RequestStatus.Rejected ? "bg-danger" : "bg-secondary";
+
+                                        // FIXED: Changed from SystemRole to SystemRole
+                                        var levelClass = request.CurrentLevel == SystemRole.BranchManager ? "bg-success" :
+                                        request.CurrentLevel == SystemRole.District ? "bg-info" :
+                                        request.CurrentLevel == SystemRole.HOIT ? "bg-primary" : "bg-secondary";
+
+                                        <tr>
+                                            <td><strong>@request.RequestNumber</strong></td>
+                                            <td>@request.FirstName @request.FathersName</td>
+                                            <td><span>@request.RequestTypes</span></td>
+                                            <td><span>@request.RequestedRole</span></td>
+                                            <td><span @levelClass">@request.CurrentLevel</span></td>
+                                            <td><span @statusClass">@request.Status</span></td>
+                                            <td>@request.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td>
+                                                <a asp-action="Details" asp-route-id="@request.Id" class="btn  btn-info">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                                @if (request.Status == RequestStatus.Pending || request.Status ==
+                                                                                        RequestStatus.Approved)
+                                                {
+                                                    <button type="button" class="btn  btn-success"
+                                                        onclick="openApproveModal(@request.Id, '@request.RequestNumber')">
+                                                        <i class="fas fa-check"></i> Approve
+                                                    </button>
+                                                    <button type="button" class="btn  btn-danger"
+                                                        onclick="openRejectModal(@request.Id, '@request.RequestNumber')">
+                                                        <i class="fas fa-times"></i> Reject
+                                                    </button>
+                                                }
+                                                @if (request.Status == RequestStatus.Completed)
+                                                {
+                                                    <span class="badge bg-success"><i class="fas fa-check-circle"></i> Done</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Approve Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Request" asp-action="Approve" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="approveRequestId" />
+                    <p>Are you sure you want to approve this request?</p>
+                    <p><strong>Request #:</strong> <span id="approveRequestNumber"></span></p>
+                    <div class="mb-3">
+                        <label class="form-label">Remarks (Optional)</label>
+                        <textarea name="remarks" class="form-control" rows="2"
+                            placeholder="Add any additional remarks..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Reject Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Request" asp-action="Reject" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="rejectRequestId" />
+                    <p>Are you sure you want to reject this request?</p>
+                    <p><strong>Request #:</strong> <span id="rejectRequestNumber"></span></p>
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Rejection <span class="text-danger">*</span></label>
+                        <textarea name="remarks" class="form-control" rows="3" required
+                            placeholder="Please provide a reason for rejection..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openApproveModal(id, requestNumber) {
+            document.getElementById('approveRequestId').value = id;
+            document.getElementById('approveRequestNumber').textContent = requestNumber;
+            new bootstrap.Modal(document.getElementById('approveModal')).show();
+        }
+
+        function openRejectModal(id, requestNumber) {
+            document.getElementById('rejectRequestId').value = id;
+            document.getElementById('rejectRequestNumber').textContent = requestNumber;
+            new bootstrap.Modal(document.getElementById('rejectModal')).show();
+        }
+
+        function applyFilter() {
+            var filter = document.getElementById('systemFilter').value;
+            var url = '/Request/PendingRequests';
+            if (filter) {
+                url += '?systemTypeFilter=' + filter;
+            }
+            window.location.href = url;
+        }  // ← THIS WAS MISSING
+    </script>
+}

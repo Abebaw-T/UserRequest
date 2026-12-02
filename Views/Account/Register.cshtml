@@ -1,0 +1,239 @@
+@model UserRequest.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        font-family: "Times New Roman", Times, serif;
+        background-color: #f8f9fa;
+        background-image: url('/images/tsedeyL.png');
+        background-repeat: no-repeat;
+        background-position: left top;
+        background-size: 70vw 100vh;
+        background-attachment: fixed;
+    }
+
+
+    .register-page {
+        width: 30vw;
+        min-height: calc(100vh - 60px);
+        margin-left: 70vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.96);
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 650px;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+    }
+
+
+    .login-logo {
+        text-align: center;
+        padding: 25px 20px 10px;
+        background: #ffffff;
+    }
+
+    .login-logo img {
+        width: 300px;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        object-fit: contain;
+    }
+
+    .welcome-title {
+        text-align: center;
+        padding: 5px 20px 12px;
+        background: #ffffff;
+    }
+
+    .register-body {
+        padding: 25px 30px 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: bold;
+        font-size: 13px;
+        color: #333333;
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid #ced4da;
+        border-radius: 7px;
+        font-family: "Times New Roman", Times, serif;
+        font-size: 16px;
+        padding: 8px 12px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.15);
+    }
+</style>
+
+<div class="register-page">
+    <div class="register-card">
+        <div class="login-logo">
+            <img src="/images/tsedeylo.png" alt="Tsedey Bank S.C." />
+        </div>
+        <div class="welcome-title">
+            <h2>Registration</h2>
+        </div>
+        <div class="register-header text-success text-center">
+            <p> Welcome to Tsedey Bank User Access Request Form </p>
+        </div>
+
+        <div class="register-body">
+            <form asp-action="Register" method="post" autocomplete="off">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3">
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="FirstName" class="form-label"> First Name </label>
+                        <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                        <span asp-validation-for="FirstName" class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="FathersName" class="form-label"> Father's Name </label>
+                        <input asp-for="FathersName" class="form-control" />
+                        <span asp-validation-for="FathersName" class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="GFatherName" class="form-label"> G. Father's Name </label>
+                        <input asp-for="GFatherName" class="form-control" />
+                        <span asp-validation-for="GFatherName" class="text-danger">
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"> Email Address </label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger">
+                    </span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Password" class="form-label"> Password </label>
+                        <input asp-for="Password" class="form-control" type="password" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label"> Confirm Password </label>
+                        <input asp-for="ConfirmPassword" class="form-control" type="password"
+                            autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger">
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EmployeeId" class="form-label"> Employee ID </label>
+                        <input asp-for="EmployeeId" class="form-control" />
+                        <span asp-validation-for="EmployeeId" class="text-danger">
+                        </span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PhoneNumber" class="form-label"> Phone Number </label>
+                        <input asp-for="PhoneNumber" class="form-control" type="tel" autocomplete="tel" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger">
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="BranchCode" class="form-label"> Branch Code </label>
+                        <input asp-for="BranchCode" class="form-control" />
+                        <span asp-validation-for="BranchCode" class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="BranchName" class="form-label"> Branch Name </label>
+                        <input asp-for="BranchName" class="form-control" />
+                        <span asp-validation-for="BranchName" class="text-danger">
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SystemRole" class="form-label"> System Role </label>
+
+                    <select asp-for="SystemRole" class="form-select">
+                        <option value="">-- Select Role -- </option>
+                        <option value="BranchUser"> BranchUser </option>
+                        <option value="BranchManager"> BranchManager</option>
+                        <option value="District"> District</option>
+                        <option value="HOIT_MB">HOIT - Mobile Banking</option>
+                        <option value="HOIT_CBS">HOIT - CBS</option>
+                        <option value="HOIT">HOIT</option>
+                    </select>
+                    <span asp-validation-for="SystemRole" class="text-danger">
+                    </span>
+                    <small class="text-muted role-info">
+                        <i class="fas fa-info-circle"></i>
+                        This determines your approval level in the system.
+                    </small>
+                </div>
+                <div class="d-grid">
+
+                    <button type="submit" class="btn btn-primary btn-lg register-button">
+
+                        Sign Up
+
+                    </button>
+
+                </div>
+
+            </form>
+            <hr />
+            <div class="login-link text-center">
+                <p>
+                    Already have an account?
+
+                    <a asp-action="Login">
+                        Login here
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

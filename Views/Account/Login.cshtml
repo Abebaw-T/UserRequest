@@ -1,0 +1,156 @@
+@model UserRequest.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+
+        font-family: "Times New Roman", Times, serif;
+
+        background-color: #f8f9fa;
+        background-image: url('/images/tsedeyL.png');
+        background-repeat: no-repeat;
+        background-position: left top;
+        background-size: 70vw 100vh;
+        background-attachment: fixed;
+    }
+
+    .login-page {
+        width: 30vw;
+        min-height: calc(100vh - 60px);
+        margin-left: 70vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0.96);
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 500px;
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .login-logo {
+        text-align: center;
+        padding: 25px 20px 10px;
+    }
+
+    .login-logo img {
+        width: 300px;
+        max-width: 100%;
+        height: auto;
+        display: inline-block;
+        object-fit: contain;
+    }
+
+    .welcome-title {
+        text-align: center;
+        padding: 5px 20px 15px;
+    }
+
+</style>
+<div class="login-page">
+    <div class="login-card card shadow">
+        <div class="login-logo">
+            <img src="/images/tsedeylo.png" alt="Tsedey Bank S.C." />
+        </div>
+
+        <div class="welcome-title">
+            <h2>Login</h2>
+        </div>
+
+        <div class="card-header text-success">
+            <p class="mb-0 text-center">
+                Welcome to Tsedey Bank User Access Request Form
+            </p>
+        </div>
+
+        <div class="card-body">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Email" class="form-label">
+                        Email Address
+                    </label>
+
+                    <div class="input-group">
+                        <span class="input-group-text bg-success text-white">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input asp-for="Email" class="form-control bg-warning-subtle" type="email"
+                            autocomplete="username" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger">
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">  Password </label>
+                    <div class="input-group">
+
+                        <span class="input-group-text bg-success text-white">
+                            <i class="fas fa-lock"></i>
+                        </span>
+
+                        <input asp-for="Password" class="form-control bg-warning-subtle" type="password"
+                            autocomplete="current-password" />
+
+                    </div>
+
+                    <span asp-validation-for="Password" class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        Login
+                    </button>
+                </div>
+            </form>
+
+            <hr />
+            <!-- Register -->
+            <div class="text-center">
+                <p class="mb-0">
+                    Don't have an account?
+                    <a asp-action="Register">
+                        Register here
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+}

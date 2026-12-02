@@ -1,0 +1,248 @@
+@{
+    ViewData["Title"] = "Branch User Dashboard";
+    var userName = ViewBag.UserName ?? "User";
+    var userEmail = Context.Session.GetString("UserEmail");
+    var branchCode = Context.Session.GetString("BranchCode") ?? "BR001";
+    var branchName = Context.Session.GetString("BranchName") ?? "Main Branch";
+}
+
+<div class="container-fluid">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-secondary text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="mb-0">💻 Welcome, @userName!</h3>
+                            <p class="mb-0">Role: <span class="badge bg-light text-dark">Branch User</span></p>
+                            <p class="mb-0 small">
+                                <i class="fas fa-building"></i> @branchName (@branchCode)
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <p class="mb-0 small">
+                                <i class="fas fa-clock"></i> 
+                                @DateTime.Now.ToString("dddd, MMMM dd, yyyy HH:mm")
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Action Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card h-100 shadow-sm border-primary">
+                <div class="card-body text-center">
+                    <div class="display-4 text-primary mb-3">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h5 class="card-title">New Request</h5>
+                    <p class="card-text small">Submit a new access request</p>
+                    <a asp-controller="Request" asp-action="Create" class="btn btn-primary btn-sm">
+                        Create Request
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card h-100 shadow-sm border-success">
+                <div class="card-body text-center">
+                    <div class="display-4 text-success mb-3">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h5 class="card-title">My Requests</h5>
+                    <p class="card-text small">View all your requests</p>
+                    <a asp-controller="Request" asp-action="History" class="btn btn-success btn-sm">
+                        View History
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card h-100 shadow-sm border-info">
+                <div class="card-body text-center">
+                    <div class="display-4 text-info mb-3">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h5 class="card-title">Statistics</h5>
+                    <p class="card-text small">View your request statistics</p>
+                    <a asp-controller="Dashboard" asp-action="UserStats" class="btn btn-info btn-sm">
+                        View Stats
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card h-100 shadow-sm border-warning">
+                <div class="card-body text-center">
+                    <div class="display-4 text-warning mb-3">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <h5 class="card-title">My Profile</h5>
+                    <p class="card-text small">Update your profile</p>
+                    <a asp-controller="Dashboard" asp-action="Profile" class="btn btn-warning btn-sm">
+                        Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics and Recent Activity -->
+    <div class="row">
+        <!-- Statistics -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> My Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <h3 class="text-primary">@ViewBag.TotalRequests</h3>
+                                <small class="text-muted">Total Requests</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <h3 class="text-warning">@ViewBag.PendingRequests</h3>
+                                <small class="text-muted">Pending</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <h3 class="text-success">@ViewBag.ApprovedRequests</h3>
+                                <small class="text-muted">Approved</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <h3 class="text-danger">@ViewBag.RejectedRequests</h3>
+                                <small class="text-muted">Rejected</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-md-8 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Activity</h5>
+                    <a asp-controller="Request" asp-action="History" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                    @{
+                        // FIXED: Proper null check for ViewBag.RecentActivities
+                        var recentActivities = ViewBag.RecentActivities as IEnumerable<dynamic>;
+                    }
+                    @if (recentActivities != null && recentActivities.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var activity in recentActivities)
+                            {
+                                var statusClass = activity.Status.ToString() switch
+                                {
+                                    "Pending" => "warning",
+                                    "Approved" => "success",
+                                    "Rejected" => "danger",
+                                    "Completed" => "primary",
+                                    _ => "secondary"
+                                };
+                                var icon = activity.Status.ToString() switch
+                                {
+                                    "Pending" => "⏳",
+                                    "Approved" => "✅",
+                                    "Rejected" => "❌",
+                                    "Completed" => "🎉",
+                                    _ => "📋"
+                                };
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="me-2">@icon</span>
+                                        <strong>@activity.RequestNumber</strong>
+                                        <span class="text-muted ms-2">- @activity.Type</span>
+                                        <br />
+                                        <small class="text-muted">@activity.Date.ToString("MMM dd, yyyy HH:mm")</small>
+                                    </div>
+                                    <span class="badge bg-@statusClass">@activity.Status</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox display-4 d-block mb-3"></i>
+                            <p>No recent activities found.</p>
+                            <a asp-controller="Request" asp-action="Create" class="btn btn-primary btn-sm">
+                                Create Your First Request
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Guide -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Quick Guide</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="p-3">
+                                <h1 class="text-primary">1</h1>
+                                <h6>Submit Request</h6>
+                                <small class="text-muted">Fill and submit the request form</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="p-3">
+                                <h1 class="text-warning">2</h1>
+                                <h6>Pending Review</h6>
+                                <small class="text-muted">Wait for Branch Manager approval</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="p-3">
+                                <h1 class="text-info">3</h1>
+                                <h6>Forwarded</h6>
+                                <small class="text-muted">Request moves to District then HOIT</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="p-3">
+                                <h1 class="text-success">4</h1>
+                                <h6>Completed</h6>
+                                <small class="text-muted">Request approved and executed</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        setTimeout(function() {
+            location.reload();
+        }, 60000);
+    </script>
+}

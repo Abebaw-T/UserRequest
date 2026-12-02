@@ -1,0 +1,102 @@
+@model IEnumerable<UserRequest.Models.Request>
+
+@{
+    ViewData["Title"] = "Request History";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Request History</h4>
+                    <a asp-action="Create" class="btn btn-light">New Request</a>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <div class="alert alert-info">No requests found. <a asp-action="Create">Create a new request</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Request #</th>
+                                        <th>Type</th>
+                                        <th>Requested Role</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Current Level</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var request in Model)
+                                    {
+                                        <tr>
+                                            <td><strong>@request.RequestNumber</strong></td>
+
+                                            <td><span>@request.RequestTypes</span></td>
+                                            <td><span>@request.RequestedRole</span></td>
+                                            <td>@request.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td>
+                                                @{
+                                                    var statusClass = request.Status switch
+                                                    {
+                                                        RequestStatus.Pending => "bg-warning text-dark",
+                                                        RequestStatus.Approved => "bg-success",
+                                                        RequestStatus.Rejected => "bg-danger",
+                                                        RequestStatus.Completed => "bg-primary",
+                                                        _ => "bg-secondary"
+                                                                };
+                                                }
+                                                <span class="badge @statusClass">@request.Status</span>
+                                            </td>
+                                            <td>
+                                                @if (request.Status == RequestStatus.Pending)
+                                                {
+                                                    <span>@request.CurrentLevel</span>
+                                                }
+                                                else if (request.Status == RequestStatus.Completed)
+                                                {
+                                                    <span>Completed</span>
+                                                }
+                                                else if (request.Status == RequestStatus.Rejected)
+                                                {
+                                                    <span>@request.CurrentLevel</span>
+                                                }
+                                                else if (request.Status == RequestStatus.Approved)
+                                                {
+                                                    <span>@request.CurrentLevel</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="Details" asp-route-id="@request.Id"
+                                                    class="btn btn-sm btn-info">View Details</a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

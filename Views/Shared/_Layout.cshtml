@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - User Access System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: "Times New Roman", Times, serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+        }
+
+        .navbar-brand img {
+            border-radius: 4px;
+        }
+
+        .card {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            font-weight: 500;
+        }
+
+        .progress-stacked {
+            height: 20px;
+        }
+
+        .progress {
+            border-radius: 0;
+        }
+
+        .progress:first-child {
+            border-radius: 10px 0 0 10px;
+        }
+
+        .progress:last-child {
+            border-radius: 0 10px 10px 0;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background-color: #2c3e50;
+            padding: 20px 0;
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, .8);
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 2px 10px;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(255, 255, 255, .1);
+            color: white;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 25px;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .user-dropdown {
+            cursor: pointer;
+        }
+
+        .user-dropdown:hover {
+            background-color: rgba(255, 255, 255, .1);
+            border-radius: 5px;
+        }
+
+        .footer {
+            background-color: white;
+            padding: 15px 0;
+            margin-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .sidebar-logo {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .sidebar-logo img {
+            max-width: 140px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .sidebar-logo .company-name {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* ========================================================= */
+        /* DARK MODE STYLES                                          */
+        /* ========================================================= */
+        [data-theme="dark"] body {
+            background-color: #1a1a2e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .card {
+            background-color: #16213e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .card-header {
+            background-color: #0f3460 !important;
+            color: #eaeaea !important;
+        }
+
+        [data-theme="dark"] .card-header.bg-light {
+            background-color: #1a1a2e !important;
+        }
+
+        [data-theme="dark"] .card-body {
+            background-color: #16213e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .table {
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .table th {
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .table td {
+            border-color: #2c3e50;
+        }
+
+        [data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+            background-color: #1a1a2e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .table-hover > tbody > tr:hover > * {
+            background-color: #0f3460;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background-color: #1a1a2e;
+            color: #eaeaea;
+            border-color: #2c3e50;
+        }
+
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus {
+            background-color: #1a1a2e;
+            color: #eaeaea;
+            border-color: #3498db;
+        }
+
+        [data-theme="dark"] .modal-content {
+            background-color: #16213e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .modal-header,
+        [data-theme="dark"] .modal-footer {
+            border-color: #2c3e50;
+        }
+
+        [data-theme="dark"] .list-group-item {
+            background-color: #16213e;
+            color: #eaeaea;
+            border-color: #2c3e50;
+        }
+
+        [data-theme="dark"] .footer {
+            background-color: #0f3460;
+            color: #b0b0b0;
+            border-top-color: #2c3e50;
+        }
+
+        [data-theme="dark"] .text-muted {
+            color: #b0b0b0 !important;
+        }
+
+        [data-theme="dark"] .bg-light {
+            background-color: #0f3460 !important;
+        }
+
+        [data-theme="dark"] .border {
+            border-color: #2c3e50 !important;
+        }
+
+        [data-theme="dark"] .alert-info {
+            background-color: #0f3460;
+            color: #eaeaea;
+            border-color: #2c3e50;
+        }
+
+        [data-theme="dark"] .alert-success {
+            background-color: #1e4620;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .alert-danger {
+            background-color: #4a1e1e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .alert-warning {
+            background-color: #4a3f1e;
+            color: #eaeaea;
+        }
+
+        [data-theme="dark"] .badge.bg-light {
+            background-color: #0f3460 !important;
+            color: #eaeaea !important;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation with Logo -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-warning no-print">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="/images/tsedey-bank.png" alt="Tsedey Bank S.C." style="height: 40px;
+                        width: 40px;
+                        border-radius: 50%;
+                        object-fit: cover;
+                        margin-right: 10px;" />
+                <span>Tsedey Bank</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+            
+                    <li class="nav-item d-flex align-items-center">
+                        <span class="nav-link">
+                            <span class="badge bg-light text-dark me-1">
+                                <i class="fas fa-user me-1"></i>
+                                @(Context.Session.GetString("UserEmail") ?? "Guest")
+                            </span>
+                            @{
+                                var role = Context.Session.GetString("SystemRole") ?? "Guest";
+                                var roleBadge = "bg-secondary";
+                                var icon = "fa-user";
+                                
+                                if (role == "HOIT_MB") { roleBadge = "bg-success"; icon = "fa-mobile-alt"; }
+                                else if (role == "HOIT_CBS") { roleBadge = "bg-primary"; icon = "fa-database"; }
+                                else if (role == "BranchManager") { roleBadge = "bg-info"; icon = "fa-user-tie"; }
+                                else if (role == "District") { roleBadge = "bg-warning text-dark"; icon = "fa-building"; }
+                            }
+                            <span class="badge @roleBadge">
+                                <i class="fas @icon me-1"></i> @role
+                            </span>
+                        </span>
+                    </li>
+                     <!-- ========================================================= -->
+                    <!-- THEME TOGGLE BUTTON                                       -->
+                    <!-- ========================================================= -->
+                    <li class="nav-item">
+                        <button class="nav-link btn btn-link" onclick="toggleTheme()" title="Toggle Theme">
+                            <i class="fas fa-moon" id="themeIcon"></i>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Logout">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            @if (Context.Session.GetString("SystemRole") != null)
+            {
+                <nav class="col-md-2 d-md-block sidebar no-print">
+                    <div class="position-sticky pt-3">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"
+                                    asp-controller="Dashboard" asp-action="Index">
+                                    <i class="fas fa-home"></i> Dashboard
+                                </a>
+                            </li>
+
+                            @if (Context.Session.GetString("SystemRole") == "BranchUser" ||
+                                Context.Session.GetString("SystemRole") == "BranchManager" ||
+                                Context.Session.GetString("SystemRole") == "District" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_MB" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_CBS")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")"
+                                        asp-controller="Request" asp-action="Create">
+                                        <i class="fas fa-plus-circle"></i> New Request
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "History" ? "active" : "")"
+                                        asp-controller="Request" asp-action="History">
+                                        <i class="fas fa-history"></i> My Requests
+                                    </a>
+                                </li>
+                            }
+
+                            @if (Context.Session.GetString("SystemRole") == "BranchManager" ||
+                                Context.Session.GetString("SystemRole") == "District" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_MB" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_CBS")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "PendingRequests" ? "active" : "")"
+                                        asp-controller="Request" asp-action="PendingRequests">
+                                        <i class="fas fa-tasks"></i> Pending Requests
+                                        @if (ViewBag.PendingCount != null && (int)ViewBag.PendingCount > 0)
+                                        {
+                                            <span class="badge bg-danger ms-2">@ViewBag.PendingCount</span>
+                                        }
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Reports" ? "active" : "")"
+                                        asp-controller="Dashboard" asp-action="Reports">
+                                        <i class="fas fa-file-pdf"></i> Reports
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Dashboard" asp-action="Profile">
+                                    <i class="fas fa-user-edit"></i> Profile
+                                </a>
+                            </li>
+
+                            @if (Context.Session.GetString("SystemRole") == "HOIT_MB" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_CBS")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Dashboard" asp-action="UserManagement">
+                                        <i class="fas fa-users-cog"></i> User Management
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item mt-3">
+                                <hr class="border-light" />
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            }
+
+            <!-- Main Content -->
+            <main class="@(Context.Session.GetString("SystemRole") != null ? "col-md-10 ms-sm-auto px-4 main-content" : "col-12")">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer text-center text-muted no-print">
+        <div class="container">
+            <small>
+                &copy; @DateTime.Now.Year Tsedey Bank S.C. - User Access Request System
+                <span class="mx-2">|</span>
+                Version 1.0.0
+                <span class="mx-2">|</span>
+                <i class="fas fa-clock"></i> @DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+            </small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        // =========================================================
+        // THEME TOGGLE FUNCTIONALITY
+        // =========================================================
+        (function () {
+            const theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            updateIcon(theme);
+        })();
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateIcon(newTheme);
+        }
+
+        function updateIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                icon.parentElement.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+            }
+        }
+
+        // Auto-dismiss alerts after 5 seconds
+        $(document).ready(function () {
+            setTimeout(function () {
+                $('.alert').fadeOut('slow', function () {
+                    $(this).remove();
+                });
+            }, 10000);
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>
