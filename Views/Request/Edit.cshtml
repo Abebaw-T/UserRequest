@@ -1,0 +1,238 @@
+@model UserRequest.Models.ViewModels.RequestEditViewModel
+
+@{
+    ViewData["Title"] = "Edit Request";
+    var formTitle = Model.SystemType == SystemType.CBS
+        ? "CBS - Bankers Realm (BR.Net) Access Request Form"
+        : Model.SystemType == SystemType.PrivilegedAccess
+            ? "Privileged User Access Request Form"
+            : "Mobile Banking Access Request Form";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8 col-xl-7">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-edit"></i> Edit Request</h4>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <!-- Request Info -->
+                    <div class="alert alert-info">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>Request #:</strong> @Model.RequestNumber
+                                <span class="ms-3">
+                                    <strong>Status:</strong> 
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                </span>
+                            </div>
+                            <div>
+                                <small class="text-muted">Created: @Model.RequestDate.ToString("yyyy-MM-dd HH:mm")</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="RequestNumber" />
+                        <input type="hidden" asp-for="RequestDate" />
+
+                        <!-- ========================================================= -->
+                        <!-- SYSTEM TYPE (Read-only)                                    -->
+                        <!-- ========================================================= -->
+                        <input type="hidden" asp-for="SystemType" />
+                        <div class="alert alert-info">
+                            <strong>System:</strong> @Model.SystemType
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- USER ACCOUNT REQUESTED FOR                               -->
+                        <!-- ========================================================= -->
+                        <h5 class="mt-4 mb-3">User Account Requested For</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FirstName" class="form-label">First Name</label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FathersName" class="form-label">Father's Name</label>
+                                <input asp-for="FathersName" class="form-control" />
+                                <span asp-validation-for="FathersName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="GFatherName" class="form-label">G. Father's Name</label>
+                                <input asp-for="GFatherName" class="form-control" />
+                                <span asp-validation-for="GFatherName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- EMPLOYMENT DETAIL                                        -->
+                        <!-- ========================================================= -->
+                        <h5 class="mt-4 mb-3">Employment Detail</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="BranchCode" class="form-label">Branch Code</label>
+                                <input asp-for="BranchCode" class="form-control" />
+                                <span asp-validation-for="BranchCode" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="BranchName" class="form-label">Branch Name</label>
+                                <input asp-for="BranchName" class="form-control" />
+                                <span asp-validation-for="BranchName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="EmployeeId" class="form-label">Client ID / Employee ID</label>
+                                <input asp-for="EmployeeId" class="form-control" />
+                                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label">Employee Phone No.</label>
+                                <input asp-for="PhoneNumber" class="form-control" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- REQUEST TYPE - CHECKBOXES (FIXED - Now Editable)         -->
+                        <!-- ========================================================= -->
+                        <h5 class="mt-4 mb-3">User Access Request Type</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    @foreach (var type in Model.RequestTypes)
+                                    {
+                                        <div class="col-md-3 col-sm-4 col-6 mb-2">
+                                            <div class="form-check">
+                                                <input type="checkbox" 
+                                                       class="form-check-input" 
+                                                       name="SelectedRequestTypes" 
+                                                       value="@type" 
+                                                       id="type_@type"
+                                                       @(Model.SelectedRequestTypes != null && Model.SelectedRequestTypes.Contains(type) ? "checked" : "") />
+                                                <label class="form-check-label" for="type_@type">
+                                                    @type
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <span asp-validation-for="SelectedRequestTypes" class="text-danger"></span>
+                                <small class="text-muted">Select one or more request types</small>
+                            </div>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- ACCESS TYPE                                              -->
+                        <!-- ========================================================= -->
+                        <h5 class="mt-4 mb-3">Access Type</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="AccessType" id="Permanent" value="Permanent" autocomplete="off" 
+                                           @(Model.AccessType == AccessType.Permanent ? "checked" : "")>
+                                    <label class="btn btn-outline-primary" for="Permanent">Permanent Access</label>
+
+                                    <input type="radio" class="btn-check" name="AccessType" id="Temporary" value="Temporary" autocomplete="off"
+                                           @(Model.AccessType == AccessType.Temporary ? "checked" : "")>
+                                    <label class="btn btn-outline-primary" for="Temporary">Temporary Access</label>
+                                </div>
+                                <span asp-validation-for="AccessType" class="text-danger d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="row" id="dateRangeDiv" style="display: @(Model.AccessType == AccessType.Temporary ? "block" : "none")">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="StartDate" class="form-label">From Date</label>
+                                <input asp-for="StartDate" class="form-control" type="date" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="EndDate" class="form-label">To Date</label>
+                                <input asp-for="EndDate" class="form-control" type="date" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- ========================================================= -->
+                        <!-- USER ROLE - DYNAMIC DROPDOWN                             -->
+                        <!-- ========================================================= -->
+                        <h5 class="mt-4 mb-3">User Role Requested For (Position)</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <select asp-for="RequestedRole" class="form-select" id="roleDropdown">
+                                    <option value="">-- Select Role --</option>
+                                    @if (Model.SystemType == SystemType.CBS)
+                                    {
+                                        @foreach (CBSRole role in Enum.GetValues(typeof(CBSRole)))
+                                        {
+                                            <option value="@role" selected="@(Model.RequestedRole == role.ToString())">@role</option>
+                                        }
+                                    }
+                                    else if (Model.SystemType == SystemType.PrivilegedAccess)
+                                    {
+                                        @foreach (PrivilegedRole role in Enum.GetValues(typeof(PrivilegedRole)))
+                                        {
+                                            <option value="@role" selected="@(Model.RequestedRole == role.ToString())">@role</option>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @foreach (InternalRole role in Enum.GetValues(typeof(InternalRole)))
+                                        {
+                                            <option value="@role" selected="@(Model.RequestedRole == role.ToString())">@role</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="RequestedRole" class="text-danger d-block"></span>
+                                <small class="text-muted" id="roleHint">
+                                    @(Model.SystemType == SystemType.CBS ? "CBS Roles: Branch Manager, Audit Officer, Cashier, etc." : "MB Roles: Admin, Checker, Maker, etc.")
+                                </small>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning">Update Request</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // =========================================================
+        // DATE RANGE TOGGLE
+        // =========================================================
+        document.querySelectorAll('input[name="AccessType"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                var dateDiv = document.getElementById('dateRangeDiv');
+                if (this.value === 'Temporary') {
+                    dateDiv.style.display = 'block';
+                } else {
+                    dateDiv.style.display = 'none';
+                }
+            });
+        });
+    </script>
+}

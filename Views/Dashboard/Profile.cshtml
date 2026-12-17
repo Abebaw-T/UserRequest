@@ -1,0 +1,134 @@
+@model UserRequest.Models.User
+
+@{
+    ViewData["Title"] = "My Profile";
+    var SystemRole = Context.Session.GetString("SystemRole") ?? "User";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0"><i class="fas fa-user"></i> My Profile</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" SystemRole="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" SystemRole="alert">
+                            @TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <div class="row">
+                        <!-- Profile Information -->
+                        <div class="col-md-4">
+                            <div class="text-center mb-4">
+                                <div style="font-size: 80px; color: #3498db;">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <h5>@Model.FirstName @Model.FathersName</h5>
+                                <span class="badge bg-secondary">@SystemRole</span>
+                            </div>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Employee ID:</strong>
+                                        <span>@(string.IsNullOrEmpty(Model.EmployeeId) ? "N/A" : Model.EmployeeId)</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Email:</strong>
+                                        <span>@Model.Email</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Branch:</strong>
+                                        <span>@(string.IsNullOrEmpty(Model.BranchName) ? "N/A" : Model.BranchName)</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Branch Code:</strong>
+                                        <span>@(string.IsNullOrEmpty(Model.BranchCode) ? "N/A" : Model.BranchCode)</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>District Code:</strong>
+                                        <span>@(string.IsNullOrEmpty(Model.DistrictCode) ? "N/A" : Model.DistrictCode)</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Phone:</strong>
+                                        <span>@(string.IsNullOrEmpty(Model.PhoneNumber) ? "N/A" : Model.PhoneNumber)</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Member Since:</strong>
+                                        <span>@Model.CreatedAt.ToString("yyyy-MM-dd")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Edit Profile Form -->
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-edit"></i> Edit Profile</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form asp-action="Profile" method="post">
+                                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <label asp-for="FirstName" class="form-label">First Name</label>
+                                                <input asp-for="FirstName" class="form-control" />
+                                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label asp-for="FathersName" class="form-label">Father's Name</label>
+                                                <input asp-for="FathersName" class="form-control" />
+                                                <span asp-validation-for="FathersName" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label asp-for="GFatherName" class="form-label">G. Father's Name</label>
+                                                <input asp-for="GFatherName" class="form-control" />
+                                                <span asp-validation-for="GFatherName" class="text-danger"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label asp-for="Email" class="form-label">Email</label>
+                                                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                                                <span asp-validation-for="Email" class="text-danger"></span>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label asp-for="PhoneNumber" class="form-label">Mobile Number</label>
+                                                <input asp-for="PhoneNumber" class="form-control" type="tel" autocomplete="tel" />
+                                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save"></i> Update Profile
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

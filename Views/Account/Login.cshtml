@@ -1,0 +1,305 @@
+@model UserRequest.Models.ViewModels.LoginViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Sign in";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tsedey Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      
+:root {
+    --page-bg:#071321;
+    --panel-bg:#0c1928;
+    --border:rgba(192,211,228,.13);
+    --text:#f5f8fc;
+    --muted:#9aaabd;
+    --accent:#43d5c7;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    min-height:100vh;
+    color:var(--text);
+    background:var(--page-bg);
+    font-family:"Times New Roman",Times,serif;
+}
+
+.login-shell {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    min-height:100vh;
+}
+
+.brand-panel {
+    display:grid;
+    place-items:center;
+    min-height:100vh;
+    overflow:hidden;
+    background:#aaa09b;
+}
+
+.brand-image {
+    width:100%;
+    height:100vh;
+    object-fit:contain;
+}
+
+.form-panel {
+    display:grid;
+    grid-template-rows:1fr auto;
+    place-items:center;
+    min-height:100vh;
+    padding:40px;
+    background:var(--panel-bg);
+}
+
+.login-card {
+    width:min(100%,410px);
+    padding:32px;
+    border:1px solid var(--border);
+    border-radius:17px;
+    background:#1b2939;
+    box-shadow:0 24px 70px #0004;
+}
+
+.login-card h2 { margin:0 0 5px; }
+.card-intro { margin:0 0 26px; color:var(--muted); }
+.auth-flow {
+    display:flex;
+    margin:0 0 20px;
+    padding:0;
+    list-style:none;
+}
+.auth-flow li {
+    display:flex;
+    min-width:0;
+    flex:1;
+    align-items:center;
+    gap:7px;
+    color:var(--muted);
+    font-size:11px;
+}
+.auth-flow li:not(:last-child)::after {
+    height:1px;
+    margin:0 8px;
+    flex:1;
+    background:var(--border);
+    content:"";
+}
+.step-number {
+    display:grid;
+    width:24px;
+    height:24px;
+    flex:0 0 24px;
+    place-items:center;
+    border:1px solid var(--border);
+    border-radius:50%;
+    font-size:11px;
+}
+.auth-flow .is-current { color:var(--accent); font-weight:700; }
+.auth-flow .is-current .step-number,
+.auth-flow .is-complete .step-number {
+    border-color:var(--accent);
+    color:var(--accent);
+}
+.workflow-note {
+    margin:-12px 0 20px;
+    padding-left:10px;
+    border-left:2px solid var(--accent);
+    color:var(--muted);
+    font-size:12px;
+}
+.form-label { color:#aab9ca; font-size:12px; font-weight:600; }
+.input-wrap { position:relative; }
+
+.input-icon {
+    position:absolute;
+    top:50%;
+    left:15px;
+    transform:translateY(-50%);
+    pointer-events:none;
+}
+
+.auth-input {
+    min-height:46px;
+    padding:10px 44px 10px 39px;
+    border:1px solid #ffffff20;
+    border-radius:11px;
+    color:var(--text);
+    background:transparent;
+}
+
+.auth-input::placeholder { color:#71849a; }
+.auth-input:focus {
+    border-color:var(--accent);
+    color:var(--text);
+    background-color:transparent;
+}
+
+.password-toggle {
+    position:absolute;
+    top:0;
+    right:0;
+    width:44px;
+    height:46px;
+    border:0;
+    color:#8296ad;
+    background:transparent;
+}
+
+.password-toggle:hover { color:var(--accent); }
+
+.validation-message,.validation-summary {
+    display:block;
+    margin-top:6px;
+    color:#ff9a9a;
+    font-size:12px;
+}
+
+.validation-summary ul { margin:0; padding-left:18px; }
+
+.login-button {
+    min-height:46px;
+    margin-top:5px;
+    border:0;
+    border-radius:11px;
+    color:#062323;
+    background:linear-gradient(100deg,#21c7bb,#4bd1c4);
+    font-weight:700;
+}
+
+.login-button:hover { background:linear-gradient(100deg,#38d4c8,#62dbce); }
+
+.secure-note,.register-note {
+    text-align:center;
+    font-size:13px;
+}
+
+.secure-note { margin-top:20px; color:#76899f; }
+.register-note { margin-top:22px; color:var(--muted); }
+.register-note a { color:var(--accent); text-decoration:none; font-weight:600; }
+.register-note a:hover { text-decoration:underline; }
+.alert { font-size:13px; }
+
+.login-footer {
+    align-self:end;
+    color:#76899f;
+    font-size:11px;
+    text-align:center;
+}
+
+@@media(max-width:800px) {
+    .login-shell { grid-template-columns:1fr; }
+    .brand-panel { min-height:0; }
+    .brand-image { height:auto; max-height:36vh; }
+    .form-panel { min-height:0; padding:30px 22px 24px; }
+    .login-card { padding:28px; }
+}
+
+@@media(max-width:420px) {
+    .login-card { padding:24px 21px; }
+}
+
+    </style>
+</head>
+<body>
+    <main class="login-shell">
+        <section class="brand-panel" aria-label="Tsedey Bank">
+            <img class="brand-image" src="/images/tsedeyL.png" alt="Tsedey Bank S/C - Bank for All" />
+        </section>
+
+        <section class="form-panel" aria-label="Sign in">
+            <div class="login-card">
+                <h2>Sign in to your account</h2>
+                <p class="card-intro">Step 2 of 3: Use the email and password you registered with.</p>
+
+                <ol class="auth-flow" aria-label="Account setup steps">
+                    <li class="is-complete"><span class="step-number">1</span><span>Register</span></li>
+                    <li class="is-current" aria-current="step"><span class="step-number">2</span><span>Sign in</span></li>
+                    <li><span class="step-number">3</span><span>Request access</span></li>
+                </ol>
+                <p class="workflow-note">
+                    After sign-in, choose <strong>New Request</strong> on your dashboard to request Mobile Banking, CBS, or privileged access.
+                </p>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success" role="status">@TempData["Success"]</div>
+                }
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email address</label>
+                        <div class="input-wrap">
+                            <i class="fa-regular fa-user input-icon" aria-hidden="true"></i>
+                            <input asp-for="Email" class="form-control auth-input" type="email"
+                                   placeholder="Enter your email address" autocomplete="username" autofocus />
+                        </div>
+                        <span asp-validation-for="Email" class="validation-message"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-lock input-icon" aria-hidden="true"></i>
+                            <input asp-for="Password" id="login-password" class="form-control auth-input"
+                                   type="password" placeholder="Enter your password" autocomplete="current-password" />
+                            <button class="password-toggle" type="button" aria-label="Show password"
+                                    aria-controls="login-password" aria-pressed="false">
+                                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="validation-message"></span>
+                    </div>
+
+                    <p class="text-end mb-3">
+                        <a asp-controller="Account" asp-action="ForgotPassword">Forgot password?</a>
+                    </p>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn login-button">Sign in</button>
+                    </div>
+                </form>
+
+                <p class="secure-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure staff sign-in</p>
+                <p class="register-note">
+                    Don't have an account?
+                    <a asp-controller="Account" asp-action="Register">Register here</a>
+                </p>
+            </div>
+            <footer class="login-footer">
+                &copy; @DateTime.Now.Year Tsedey Bank S.C. &middot; User Access Request System &middot; Version 1.0.0
+            </footer>
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        const passwordInput = document.getElementById("login-password");
+        const passwordToggle = document.querySelector(".password-toggle");
+
+        passwordToggle.addEventListener("click", function () {
+            const isPasswordHidden = passwordInput.type === "password";
+            passwordInput.type = isPasswordHidden ? "text" : "password";
+            passwordToggle.setAttribute("aria-label", isPasswordHidden ? "Hide password" : "Show password");
+            passwordToggle.setAttribute("aria-pressed", isPasswordHidden ? "true" : "false");
+            passwordToggle.querySelector("i").className = isPasswordHidden
+                ? "fa-regular fa-eye-slash"
+                : "fa-regular fa-eye";
+        });
+    </script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+</body>
+</html>

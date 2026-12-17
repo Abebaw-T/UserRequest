@@ -1,0 +1,290 @@
+@model UserRequest.Models.ViewModels.RequestViewModel
+
+@{
+    ViewData["Title"] = "Create Request";
+    var formTitle = Model.SystemType == SystemType.CBS
+    ? "CBS - Bankers Realm (BR.Net) Access Request Form"
+    : Model.SystemType == SystemType.PrivilegedAccess
+    ? "Privileged User Access Request Form"
+    : "Mobile Banking Access Request Form";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+            <div class="card shadow ">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0" id="formTitle">@formTitle</h4>
+
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            @TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <!-- System Type Selection -->
+                        <h5 class="mt-3 mb-3">Select System</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="SystemType" id="MobileBanking"
+                                        value="MobileBanking" autocomplete="off" @(Model.SystemType ==
+                                                                                                                         SystemType.MobileBanking ? "checked" : "") onchange="updateRoles()">
+                                    <label class="btn btn-outline-primary" for="MobileBanking">
+                                        <i class="fas fa-mobile-alt"></i> Mobile Banking
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="SystemType" id="CBS" value="CBS"
+                                        autocomplete="off" @(Model.SystemType == SystemType.CBS ? "checked" : "")
+                                        onchange="updateRoles()">
+                                    <label class="btn btn-outline-primary" for="CBS">
+                                        <i class="fas fa-database"></i> CBS - Bankers Realm
+                                    </label>
+                                    <input type="radio" class="btn-check" name="SystemType" id="PrivilegedAccess"
+                                        value="PrivilegedAccess" autocomplete="off" onchange="updateRoles()">
+                                    <label class="btn btn-outline-danger" for="PrivilegedAccess">
+                                        <i class="fas fa-user-shield"></i> Privileged Access
+                                    </label>
+                                </div>
+                                <span asp-validation-for="SystemType" class="text-danger d-block"></span>
+                            </div>
+                        </div>
+
+                        <!-- User Account Requested For -->
+                        <h5 class="mt-4 mb-3">User Account Requested For</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FirstName" class="form-label">First Name</label>
+                                <input asp-for="FirstName" class="form-control" />
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="FathersName" class="form-label">Father's Name</label>
+                                <input asp-for="FathersName" class="form-control" />
+                                <span asp-validation-for="FathersName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="GFatherName" class="form-label">G. Father's Name</label>
+                                <input asp-for="GFatherName" class="form-control" />
+                                <span asp-validation-for="GFatherName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Employment Detail -->
+                        <h5 class="mt-4 mb-3">Employment Detail</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="BranchCode" class="form-label">Branch Code</label>
+                                <input asp-for="BranchCode" class="form-control" />
+                                <span asp-validation-for="BranchCode" class="text-danger"></span>
+                                
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="BranchName" class="form-label">Branch Name</label>
+                                <input asp-for="BranchName" class="form-control" />
+                                <span asp-validation-for="BranchName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="EmployeeId" class="form-label">Client ID / Employee ID</label>
+                                <input asp-for="EmployeeId" class="form-control" />
+                                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PhoneNumber" class="form-label">Employee Phone No.</label>
+                                <input asp-for="PhoneNumber" class="form-control" />
+                                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Request Type -->
+                        <h5 class="mt-4 mb-3">User Access Request Type</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="row">
+                                    @foreach (var type in Model.RequestTypes)
+                                    {
+                                        <div class="col-md-3 col-sm-4 col-6 mb-2">
+                                            <div class="form-check">
+                                                <input type="checkbox" class="form-check-input" name="SelectedRequestTypes"
+                                                    value="@type" id="type_@type" @(Model.SelectedRequestTypes != null &&
+                                                                                                                                  Model.SelectedRequestTypes.Contains(type) ? "checked" : "") />
+                                                <label class="form-check-label" for="type_@type">
+                                                    @type
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <span asp-validation-for="SelectedRequestTypes" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Access Type -->
+                        <h5 class="mt-4 mb-3">Access Type</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="btn-group" role="group">
+                                    <input type="radio" class="btn-check" name="AccessType" id="Permanent"
+                                        value="Permanent" autocomplete="off" @(Model.AccessType == AccessType.Permanent
+                                                                                                                     ? "checked" : "")>
+                                    <label class="btn btn-outline-primary" for="Permanent">Permanent Access</label>
+
+                                    <input type="radio" class="btn-check" name="AccessType" id="Temporary"
+                                        value="Temporary" autocomplete="off" @(Model.AccessType == AccessType.Temporary
+                                                                                                                     ? "checked" : "")>
+                                    <label class="btn btn-outline-primary" for="Temporary">Temporary Access</label>
+                                </div>
+                                <span asp-validation-for="AccessType" class="text-danger d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="row" id="dateRangeDiv"
+                            style="display: @(Model.AccessType == AccessType.Temporary ? "block" : "none")">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="StartDate" class="form-label">From Date</label>
+                                <input asp-for="StartDate" class="form-control" type="date" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="EndDate" class="form-label">To Date</label>
+                                <input asp-for="EndDate" class="form-control" type="date" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- User Role - Dynamic -->
+                        <h5 class="mt-4 mb-3">User Role Requested For (Position)</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <select asp-for="RequestedRole" class="form-select" id="roleDropdown">
+                                    <option value="">-- Select Role --</option>
+                                    @if (Model.SystemType == SystemType.CBS)
+                                    {
+                                        @foreach (CBSRole role in Enum.GetValues(typeof(CBSRole)))
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
+                                    }
+                                    else if (Model.SystemType == SystemType.PrivilegedAccess)
+                                    {
+                                        @foreach (PrivilegedRole role in Enum.GetValues(typeof(PrivilegedRole)))
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @foreach (InternalRole role in Enum.GetValues(typeof(InternalRole)))
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="RequestedRole" class="text-danger d-block"></span>
+                                <small class="text-muted" id="roleHint">
+                                    @(Model.SystemType == SystemType.CBS ? "CBS Roles: Branch Manager, Audit Officer,                                    Cashier, etc." : "MB Roles: Admin, Checker, Maker, etc.")
+                                </small>
+                            </div>
+                        </div>
+
+                        <hr />
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="History" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Submit Request</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        // =========================================================
+        // DYNAMIC ROLE DROPDOWN
+        // =========================================================
+        function updateRoles() {
+            var selectedSystem = document.querySelector('input[name="SystemType"]:checked');
+            if (!selectedSystem) return;
+
+            var systemType = selectedSystem.value;
+            var roleDropdown = document.getElementById('roleDropdown');
+            var roleHint = document.getElementById('roleHint');
+            var formTitle = document.getElementById('formTitle');
+
+            // Clear existing options
+            roleDropdown.innerHTML = '<option value="">-- Select Role --</option>';
+
+            // Add new options based on system type
+            if (systemType === 'CBS') {
+
+                formTitle.textContent = 'CBS - Bankers Realm (BR.Net) Access Request Form';
+
+                var cbsRoles = [@Html.Raw(string.Join(",", Enum.GetValues(typeof(CBSRole)).Cast<CBSRole>().Select(r => $"'{r}'")))];
+
+                cbsRoles.forEach(function (role) {
+                    var option = document.createElement('option');
+                    option.value = role;
+                    option.text = role;
+                    roleDropdown.appendChild(option);
+                });
+
+                roleHint.textContent = 'CBS Roles: Branch Manager, Audit Officer, Cashier, etc.';
+
+            }
+                        else if (systemType === 'PrivilegedAccess') {
+                formTitle.textContent = 'Privileged User Access Request Form';
+
+                var privilegedRoles = [@Html.Raw(string.Join(",", Enum.GetValues(typeof(PrivilegedRole)).Cast<PrivilegedRole>().Select(r => $"'{r}'")))];
+
+                privilegedRoles.forEach(function (role) {
+                    var option = document.createElement('option');
+                    option.value = role;
+                    option.text = role;
+                    roleDropdown.appendChild(option);
+                });
+
+                roleHint.textContent = 'Privileged Roles: System Admin, DBA, Network Admin, etc.';
+            }
+             else {
+                formTitle.textContent = 'Mobile Banking Access Request Form';
+                var mbRoles = [@Html.Raw(string.Join(",", Enum.GetValues(typeof(InternalRole)).Cast<InternalRole>().Select(r => $"'{r}'")))];
+                mbRoles.forEach(function (role) {
+                    var option = document.createElement('option');
+                    option.value = role;
+                    option.text = role;
+                    roleDropdown.appendChild(option);
+                });
+                roleHint.textContent = 'MB Roles: Admin, Checker, Maker, etc.';
+            }
+        }
+
+        // =========================================================
+        // DATE RANGE TOGGLE
+        // =========================================================
+        document.querySelectorAll('input[name="AccessType"]').forEach(function (radio) {
+            radio.addEventListener('change', function () {
+                var dateDiv = document.getElementById('dateRangeDiv');
+                if (this.value === 'Temporary') {
+                    dateDiv.style.display = 'block';
+                } else {
+                    dateDiv.style.display = 'none';
+                }
+            });
+        });
+    </script>
+}

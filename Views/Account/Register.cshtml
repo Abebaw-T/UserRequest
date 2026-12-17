@@ -1,0 +1,398 @@
+@model UserRequest.Models.ViewModels.RegisterViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Register";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tsedey Bank</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --page-bg: #071321;
+            --panel-bg: #0c1928;
+            --border: rgba(192, 211, 228, 0.13);
+            --text: #f5f8fc;
+            --muted: #9aaabd;
+            --accent: #43d5c7;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            background: var(--page-bg);
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        .register-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .brand-panel {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            overflow: hidden;
+            background: #aaa09b;
+        }
+
+        .brand-image {
+            display: block;
+            width: 100%;
+            height: 100vh;
+            object-fit: contain;
+        }
+
+        .form-panel {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            min-height: 100vh;
+            padding: 28px clamp(20px, 3vw, 44px) 16px;
+            background: var(--panel-bg);
+        }
+
+        .register-card {
+            width: min(100%, 650px);
+            align-self: center;
+            justify-self: center;
+            padding: 28px clamp(22px, 3vw, 34px);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: #1b2939;
+            box-shadow: 0 24px 70px #0004;
+        }
+
+        .register-card h1 {
+            margin: 0 0 5px;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .card-intro {
+            margin: 0 0 22px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .auth-flow {
+            display: flex;
+            margin: 0 0 20px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .auth-flow li {
+            display: flex;
+            min-width: 0;
+            flex: 1;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .auth-flow li:not(:last-child)::after {
+            height: 1px;
+            margin: 0 8px;
+            flex: 1;
+            background: var(--border);
+            content: "";
+        }
+
+        .step-number {
+            display: grid;
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            font-size: 11px;
+        }
+
+        .auth-flow .is-current {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .auth-flow .is-current .step-number,
+        .auth-flow .is-complete .step-number {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .workflow-note {
+            margin: -10px 0 20px;
+            padding-left: 10px;
+            border-left: 2px solid var(--accent);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .form-label {
+            margin-bottom: 6px;
+            color: #aab9ca;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .auth-input {
+            min-height: 43px;
+            padding: 9px 12px;
+            border: 1px solid #ffffff20;
+            border-radius: 9px;
+            color: var(--text);
+            background: transparent;
+        }
+
+        .auth-input::placeholder {
+            color: #71849a;
+        }
+
+        .auth-input:focus {
+            border-color: var(--accent);
+            color: var(--text);
+            background-color: transparent;
+            box-shadow: 0 0 0 3px rgba(67, 213, 199, 0.12);
+        }
+
+        select.auth-input {
+            appearance: auto;
+            padding-right: 12px;
+        }
+
+        select.auth-input option {
+            color: var(--text);
+            background: #1b2939;
+        }
+
+        .validation-message,
+        .validation-summary {
+            display: block;
+            margin-top: 5px;
+            color: #ff9a9a;
+            font-size: 12px;
+        }
+
+        .validation-summary ul {
+            margin: 0 0 12px;
+            padding-left: 18px;
+        }
+
+        .role-info {
+            display: block;
+            margin-top: 7px;
+            color: var(--muted) !important;
+            font-size: 11px;
+        }
+
+        .register-button {
+            min-height: 45px;
+            border: 0;
+            border-radius: 10px;
+            color: #062323;
+            background: linear-gradient(100deg, #21c7bb, #4bd1c4);
+            font-weight: 700;
+        }
+
+        .register-button:hover {
+            color: #062323;
+            background: linear-gradient(100deg, #38d4c8, #62dbce);
+        }
+
+        .login-link {
+            margin: 18px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .login-link a {
+            color: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .register-footer {
+            align-self: end;
+            color: #76899f;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .alert {
+            font-size: 13px;
+        }
+
+        @@media (max-width: 800px) {
+            .register-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                min-height: 0;
+            }
+
+            .brand-image {
+                height: auto;
+                max-height: 36vh;
+            }
+
+            .form-panel {
+                min-height: 0;
+                padding: 24px 18px;
+            }
+
+            .register-card {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="register-shell">
+        <section class="brand-panel" aria-label="Tsedey Bank">
+            <img class="brand-image" src="/images/tsedeyL.png" alt="Tsedey Bank S/C - Bank for All" />
+        </section>
+
+        <section class="form-panel" aria-label="Create an account">
+            <div class="register-card">
+                <h1>Create your staff account</h1>
+                <p class="card-intro">Step 1 of 3: Register, then sign in to submit a separate system access request.</p>
+
+                <ol class="auth-flow" aria-label="Account setup steps">
+                    <li class="is-current" aria-current="step"><span class="step-number">1</span><span>Register</span></li>
+                    <li><span class="step-number">2</span><span>Sign in</span></li>
+                    <li><span class="step-number">3</span><span>Request access</span></li>
+                </ol>
+                <p class="workflow-note">
+                    Registration creates a Branch User account. Mobile Banking, CBS, or privileged access must be requested after sign-in and approved separately.
+                </p>
+
+                <form asp-controller="Account" asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="FirstName" class="form-label">First name</label>
+                            <input asp-for="FirstName" class="form-control auth-input" autocomplete="given-name" />
+                            <span asp-validation-for="FirstName" class="validation-message"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="FathersName" class="form-label">Father's name</label>
+                            <input asp-for="FathersName" class="form-control auth-input" />
+                            <span asp-validation-for="FathersName" class="validation-message"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="GFatherName" class="form-label">Grandfather's name</label>
+                            <input asp-for="GFatherName" class="form-control auth-input" />
+                            <span asp-validation-for="GFatherName" class="validation-message"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email address</label>
+                        <input asp-for="Email" class="form-control auth-input" type="email" autocomplete="email" />
+                        <span asp-validation-for="Email" class="validation-message"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Password" class="form-label">Password</label>
+                            <input asp-for="Password" class="form-control auth-input" type="password"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="Password" class="validation-message"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ConfirmPassword" class="form-label">Confirm password</label>
+                            <input asp-for="ConfirmPassword" class="form-control auth-input" type="password"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="validation-message"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="EmployeeId" class="form-label">Employee ID</label>
+                            <input asp-for="EmployeeId" class="form-control auth-input" />
+                            <span asp-validation-for="EmployeeId" class="validation-message"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PhoneNumber" class="form-label">Phone number</label>
+                            <input asp-for="PhoneNumber" class="form-control auth-input" type="tel"
+                                   autocomplete="tel" />
+                            <span asp-validation-for="PhoneNumber" class="validation-message"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BranchCode" class="form-label">Branch code</label>
+                            @{
+                                var branches = ViewBag.Branches as IEnumerable<UserRequest.Models.Branch>
+                                    ?? Enumerable.Empty<UserRequest.Models.Branch>();
+                            }
+                            <select asp-for="BranchCode" class="form-select auth-input">
+                                <option value="">Select your branch</option>
+                                @foreach (var branch in branches)
+                                {
+                                    <option value="@branch.BranchCode">
+                                        @branch.BranchCode - @branch.BranchName
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="BranchCode" class="validation-message"></span>
+                        </div>
+                        <div class="col-12">
+                            @if (branches.Any())
+                            {
+                                <p class="text-secondary small mb-3">
+                                    Branch and district details are taken from the administrator-managed branch mapping.
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="text-warning small mb-3" role="status">
+                                    No branches are configured yet. Contact an administrator before registering.
+                                </p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn register-button" disabled="@(!branches.Any())">Create account</button>
+                    </div>
+                </form>
+
+                <p class="login-link">
+                    Already have an account?
+                    <a asp-controller="Account" asp-action="Login">Sign in</a>
+                </p>
+            </div>
+            <footer class="register-footer">
+                &copy; @DateTime.Now.Year Tsedey Bank S.C. &middot; User Access Request System &middot; Version 1.0.0
+            </footer>
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+</body>
+</html>
