@@ -557,7 +557,9 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
         // =========================================================
         // REPORTS - Unified for All Roles
         // =========================================================
-        public async Task<IActionResult> Reports(int page = 1)
+        public async Task<IActionResult> Reports(
+            int page = 1,
+            string? searchTerm = null)
         {
             var userId = HttpContext.Session.GetInt32("UserId");
             if (userId == null)
@@ -615,15 +617,64 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
                     return RedirectToAction("Index", "Dashboard");
             }
 
-            var totalRequests = await requestsQuery.CountAsync();
-            var totalPages = Math.Max(1, (int)Math.Ceiling(totalRequests / (double)PageSize));
+            var reportRequestsQuery = requestsQuery;
+            var totalRequests = await reportRequestsQuery.CountAsync();
+
+            searchTerm = searchTerm?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                foreach (var term in searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var hasRequestStatus = Enum.TryParse<RequestStatus>(term, true, out var requestStatus) &&
+                        Enum.IsDefined(typeof(RequestStatus), requestStatus);
+                    var hasApprovalLevel = Enum.TryParse<SystemRole>(term, true, out var approvalLevel) &&
+                        Enum.IsDefined(typeof(SystemRole), approvalLevel);
+                    var hasSystemType = Enum.TryParse<SystemType>(term, true, out var systemType) &&
+                        Enum.IsDefined(typeof(SystemType), systemType);
+                    var hasAccessType = Enum.TryParse<AccessType>(term, true, out var accessType) &&
+                        Enum.IsDefined(typeof(AccessType), accessType);
+
+                    requestsQuery = requestsQuery.Where(r =>
+                        r.RequestNumber.Contains(term) ||
+                        r.FirstName.Contains(term) ||
+                        r.FathersName.Contains(term) ||
+                        r.GFatherName.Contains(term) ||
+                        r.EmployeeId.Contains(term) ||
+                        r.PhoneNumber.Contains(term) ||
+                        r.BranchCode.Contains(term) ||
+                        r.BranchName.Contains(term) ||
+                        r.RequestTypes.Contains(term) ||
+                        r.RequestedRole.Contains(term) ||
+                        (r.DistrictCode != null && r.DistrictCode.Contains(term)) ||
+                        (hasRequestStatus && r.Status == requestStatus) ||
+                        (hasApprovalLevel && r.CurrentLevel == approvalLevel) ||
+                        (hasSystemType && r.SystemType == systemType) ||
+                        (hasAccessType && r.AccessType == accessType) ||
+                        (r.Requester != null &&
+                            (r.Requester.FirstName.Contains(term) ||
+                             r.Requester.FathersName.Contains(term) ||
+                             r.Requester.GFatherName.Contains(term) ||
+                             r.Requester.EmployeeId.Contains(term) ||
+                             r.Requester.PhoneNumber.Contains(term) ||
+                             r.Requester.Email.Contains(term) ||
+                             r.Requester.BranchCode.Contains(term) ||
+                             r.Requester.BranchName.Contains(term) ||
+                             (r.Requester.DistrictCode != null && r.Requester.DistrictCode.Contains(term)) ||
+                             (r.Requester.DistrictName != null && r.Requester.DistrictName.Contains(term)))));
+                }
+            }
+
+            var filteredRequests = await requestsQuery.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(filteredRequests / (double)PageSize));
             page = Math.Clamp(page, 1, totalPages);
 
             ViewBag.TotalRequests = totalRequests;
-            ViewBag.PendingRequests = await requestsQuery.CountAsync(r => r.Status == RequestStatus.Pending);
-            ViewBag.ApprovedRequests = await requestsQuery.CountAsync(r => r.Status == RequestStatus.Approved);
-            ViewBag.RejectedRequests = await requestsQuery.CountAsync(r => r.Status == RequestStatus.Rejected);
-            ViewBag.CompletedRequests = await requestsQuery.CountAsync(r => r.Status == RequestStatus.Completed);
+            ViewBag.FilteredRequestsCount = filteredRequests;
+            ViewBag.PendingRequests = await reportRequestsQuery.CountAsync(r => r.Status == RequestStatus.Pending);
+            ViewBag.ApprovedRequests = await reportRequestsQuery.CountAsync(r => r.Status == RequestStatus.Approved);
+            ViewBag.RejectedRequests = await reportRequestsQuery.CountAsync(r => r.Status == RequestStatus.Rejected);
+            ViewBag.CompletedRequests = await reportRequestsQuery.CountAsync(r => r.Status == RequestStatus.Completed);
             ViewBag.Requests = await requestsQuery
                 .OrderByDescending(r => r.CreatedAt)
                 .ThenByDescending(r => r.Id)
@@ -635,6 +686,8 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
             ViewBag.TotalPages = totalPages;
             ViewBag.UserRole = userRole;
             ViewBag.UserName = $"{user.FirstName} {user.FathersName}";
+            ViewBag.ShowReportSearch = true;
+            ViewBag.SearchTerm = searchTerm;
 
             if (user.SystemRole == SystemRole.HOIT_MB || user.SystemRole == SystemRole.HOIT_CBS)
             {
@@ -740,7 +793,7 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
         // BRANCH-DISTRICT MAPPINGS - Admin only (HOIT bootstrap until first Admin)
         // =========================================================
         [HttpGet]
-        public async Task<IActionResult> BranchMappings(int page = 1)
+        public async Task<IActionResult> BranchMappings(int page = 1, string? searchTerm = null)
         {
             if (!await CanManageAdminDataAsync())
             {
@@ -748,13 +801,16 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
                 return RedirectToAction("Index");
             }
 
-            await LoadBranchMappingPageAsync(page);
+            await LoadBranchMappingPageAsync(page, searchTerm);
             return View(new BranchMappingViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> BranchMappings(BranchMappingViewModel model, int page = 1)
+        public async Task<IActionResult> BranchMappings(
+            BranchMappingViewModel model,
+            int page = 1,
+            string? searchTerm = null)
         {
             if (!await CanManageAdminDataAsync())
             {
@@ -804,20 +860,34 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
                 TempData["Success"] = isNewBranch
                     ? $"Branch {branch.BranchCode} was added to district {branch.DistrictName}."
                     : $"Branch {branch.BranchCode} mapping was updated.";
-                return RedirectToAction(nameof(BranchMappings), new { page });
+                return RedirectToAction(nameof(BranchMappings), new { page, searchTerm });
             }
 
-            await LoadBranchMappingPageAsync(page);
+            await LoadBranchMappingPageAsync(page, searchTerm);
             return View(model);
         }
 
-        private async Task LoadBranchMappingPageAsync(int page)
+        private async Task LoadBranchMappingPageAsync(int page, string? searchTerm = null)
         {
-            var totalCount = await _context.Branches.CountAsync();
+            searchTerm = searchTerm?.Trim();
+            IQueryable<Branch> branchesQuery = _context.Branches;
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                foreach (var term in searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    branchesQuery = branchesQuery.Where(branch =>
+                        branch.BranchCode.Contains(term) ||
+                        branch.BranchName.Contains(term) ||
+                        (branch.DistrictCode != null && branch.DistrictCode.Contains(term)) ||
+                        (branch.DistrictName != null && branch.DistrictName.Contains(term)));
+                }
+            }
+
+            var totalCount = await branchesQuery.CountAsync();
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
             page = Math.Clamp(page, 1, totalPages);
 
-            ViewBag.Branches = await _context.Branches
+            ViewBag.Branches = await branchesQuery
                 .OrderBy(branch => branch.DistrictCode)
                 .ThenBy(branch => branch.BranchCode)
                 .Skip((page - 1) * PageSize)
@@ -827,6 +897,7 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
             ViewBag.PageSize = PageSize;
             ViewBag.TotalPages = totalPages;
             ViewBag.TotalCount = totalCount;
+            ViewBag.SearchTerm = searchTerm;
         }
 
         private async Task<bool> CanManageAdminDataAsync()
@@ -861,7 +932,7 @@ private async Task<IActionResult> PrivilegedAccessDashboard(SystemRole reviewerR
         // =========================================================
         // USER MANAGEMENT - Admin only (HOIT bootstrap until first Admin)
         // =========================================================
-public async Task<IActionResult> UserManagement(int page = 1)
+public async Task<IActionResult> UserManagement(int page = 1, string? searchTerm = null)
 {
     var userId = HttpContext.Session.GetInt32("UserId");
     if (userId == null)
@@ -882,10 +953,37 @@ public async Task<IActionResult> UserManagement(int page = 1)
     }
 
     ViewBag.IsBootstrapMode = currentUser.SystemRole != SystemRole.Admin;
-    var totalCount = await _context.Users.CountAsync();
+    searchTerm = searchTerm?.Trim();
+    IQueryable<User> usersQuery = _context.Users;
+    if (!string.IsNullOrWhiteSpace(searchTerm))
+    {
+        foreach (var term in searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var isRole = Enum.TryParse<SystemRole>(term, true, out var role) &&
+                Enum.IsDefined(typeof(SystemRole), role);
+            var isStatus = string.Equals(term, "active", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(term, "inactive", StringComparison.OrdinalIgnoreCase);
+            var activeStatus = string.Equals(term, "active", StringComparison.OrdinalIgnoreCase);
+
+            usersQuery = usersQuery.Where(user =>
+                user.FirstName.Contains(term) ||
+                user.FathersName.Contains(term) ||
+                user.GFatherName.Contains(term) ||
+                user.Email.Contains(term) ||
+                user.EmployeeId.Contains(term) ||
+                user.BranchCode.Contains(term) ||
+                user.BranchName.Contains(term) ||
+                (user.DistrictCode != null && user.DistrictCode.Contains(term)) ||
+                (user.DistrictName != null && user.DistrictName.Contains(term)) ||
+                (isRole && user.SystemRole == role) ||
+                (isStatus && user.IsActive == activeStatus));
+        }
+    }
+
+    var totalCount = await usersQuery.CountAsync();
     var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
     page = Math.Clamp(page, 1, totalPages);
-    var users = await _context.Users
+    var users = await usersQuery
         .OrderByDescending(u => u.CreatedAt)
         .ThenByDescending(u => u.Id)
         .Skip((page - 1) * PageSize)
@@ -896,6 +994,7 @@ public async Task<IActionResult> UserManagement(int page = 1)
     ViewBag.PageSize = PageSize;
     ViewBag.TotalPages = totalPages;
     ViewBag.TotalCount = totalCount;
+    ViewBag.SearchTerm = searchTerm;
     return View(users);
 }
 

@@ -6,6 +6,7 @@
     var currentPage = (int)ViewBag.Page;
     var totalPages = (int)ViewBag.TotalPages;
     var totalCount = (int)ViewBag.TotalCount;
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
     var pageSize = (int)ViewBag.PageSize;
     var firstItem = totalCount == 0 ? 0 : (currentPage - 1) * pageSize + 1;
     var lastItem = Math.Min(currentPage * pageSize, totalCount);
@@ -22,6 +23,20 @@
                     <span class="badge bg-light text-dark">Total: @totalCount Users</span>
                 </div>
                 <div class="card-body">
+
+                    <form asp-action="UserManagement" method="get" class="row g-2 align-items-end mb-3">
+                        <div class="col-md-8">
+                            <label for="userSearch" class="form-label">Search users</label>
+                            <input type="search" id="userSearch" name="searchTerm" value="@searchTerm"
+                                   class="form-control" placeholder="Name, email, employee ID, branch, district, role..." />
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <a asp-action="UserManagement" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </form>
 
                     @if (TempData["Success"] != null)
                     {
@@ -57,45 +72,54 @@
                                 @{
                                     int count = (currentPage - 1) * pageSize + 1;
                                 }
-                                @foreach (var user in Model)
+                                @if (Model.Any())
                                 {
-                                    var roleBadge = user.SystemRole switch
+                                    @foreach (var user in Model)
                                     {
-                                        SystemRole.HOIT_MB => "bg-success",
-                                        SystemRole.HOIT_CBS => "bg-primary",
-                                        SystemRole.HOIT_SYS => "bg-dark",
-                                        SystemRole.Admin => "bg-danger",
-                                        SystemRole.BranchManager => "bg-info",
-                                        SystemRole.District => "bg-warning text-dark",
-                                        SystemRole.BranchUser => "bg-secondary",
-                                        _ => "bg-secondary"
-                                    };
+                                        var roleBadge = user.SystemRole switch
+                                        {
+                                            SystemRole.HOIT_MB => "bg-success",
+                                            SystemRole.HOIT_CBS => "bg-primary",
+                                            SystemRole.HOIT_SYS => "bg-dark",
+                                            SystemRole.Admin => "bg-danger",
+                                            SystemRole.BranchManager => "bg-info",
+                                            SystemRole.District => "bg-warning text-dark",
+                                            SystemRole.BranchUser => "bg-secondary",
+                                            _ => "bg-secondary"
+                                        };
+                                        <tr>
+                                            <td>@count</td>
+                                            <td><strong>@user.FirstName @user.FathersName @user.GFatherName</strong></td>
+                                            <td>@user.Email</td>
+                                            <td>@user.EmployeeId</td>
+                                            <td>@user.BranchCode</td>
+                                            <td>@user.DistrictCode</td>
+                                            <td><span class="badge @roleBadge">@user.SystemRole</span></td>
+                                            <td>
+                                                @if (user.IsActive)
+                                                {
+                                                    <span class="badge bg-success">Active</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Inactive</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="EditUserRoles" asp-route-id="@user.Id"
+                                                   class="btn btn-sm btn-warning">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        count++;
+                                    }
+                                }
+                                else
+                                {
                                     <tr>
-                                        <td>@count</td>
-                                        <td><strong>@user.FirstName @user.FathersName @user.GFatherName</strong></td>
-                                        <td>@user.Email</td>
-                                        <td>@user.EmployeeId</td>
-                                        <td>@user.BranchCode</td>
-                                        <td>@user.DistrictCode</td>
-                                        <td><span class="badge @roleBadge">@user.SystemRole</span></td>
-                                        <td>
-                                            @if (user.IsActive)
-                                            {
-                                                <span class="badge bg-success">Active</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-danger">Inactive</span>
-                                            }
-                                        </td>
-                                        <td>
-                                            <a asp-action="EditUserRoles" asp-route-id="@user.Id" 
-                                               class="btn btn-sm btn-warning">
-                                                <i class="fas fa-edit"></i> Edit
-                                            </a>
-                                        </td>
+                                        <td colspan="9" class="text-center text-muted py-3">No users match your search.</td>
                                     </tr>
-                                    count++;
                                 }
                             </tbody>
                         </table>
@@ -114,13 +138,16 @@
                                     else
                                     {
                                         <li class="page-item">
-                                            <a class="page-link" asp-action="UserManagement" asp-route-page="@(currentPage - 1)">Previous</a>
+                                            <a class="page-link" asp-action="UserManagement" asp-route-page="@(currentPage - 1)"
+                                               asp-route-searchTerm="@searchTerm">Previous</a>
                                         </li>
                                     }
                                     @for (var pageNumber = pageStart; pageNumber <= pageEnd; pageNumber++)
                                     {
                                         <li class="page-item @(pageNumber == currentPage ? "active" : "")">
-                                            <a class="page-link" asp-action="UserManagement" asp-route-page="@pageNumber" aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
+                                            <a class="page-link" asp-action="UserManagement" asp-route-page="@pageNumber"
+                                               asp-route-searchTerm="@searchTerm"
+                                               aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
                                         </li>
                                     }
                                     @if (currentPage == totalPages)
@@ -130,7 +157,8 @@
                                     else
                                     {
                                         <li class="page-item">
-                                            <a class="page-link" asp-action="UserManagement" asp-route-page="@(currentPage + 1)">Next</a>
+                                            <a class="page-link" asp-action="UserManagement" asp-route-page="@(currentPage + 1)"
+                                               asp-route-searchTerm="@searchTerm">Next</a>
                                         </li>
                                     }
                                 </ul>

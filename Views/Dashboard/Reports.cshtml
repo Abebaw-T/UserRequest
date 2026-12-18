@@ -7,11 +7,14 @@
     var currentPage = (int)ViewBag.Page;
     var totalPages = (int)ViewBag.TotalPages;
     var totalRequests = (int)ViewBag.TotalRequests;
+    var filteredRequestsCount = (int)ViewBag.FilteredRequestsCount;
     var pageSize = (int)ViewBag.PageSize;
-    var firstItem = totalRequests == 0 ? 0 : (currentPage - 1) * pageSize + 1;
-    var lastItem = Math.Min(currentPage * pageSize, totalRequests);
+    var firstItem = filteredRequestsCount == 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    var lastItem = Math.Min(currentPage * pageSize, filteredRequestsCount);
     var pageStart = Math.Max(1, Math.Min(currentPage - 2, totalPages - 4));
     var pageEnd = Math.Min(totalPages, pageStart + 4);
+    var showDistrictColumns = userRole == "HOIT_MB" || userRole == "HOIT_CBS";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
 }
 
 <div class="container-fluid">
@@ -57,8 +60,8 @@
                         <div class="col-md-3 col-sm-6 mb-2">
                             <div class="card bg-success text-white">
                                 <div class="card-body text-center">
-                                    <h3>@ViewBag.ApprovedRequests</h3>
-                                    <small>Approved</small>
+                                    <h3>@ViewBag.CompletedRequests</h3>
+                                    <small>Completed</small>
                                 </div>
                             </div>
                         </div>
@@ -141,6 +144,22 @@
                     <!-- ========================================================= -->
                     <!-- REQUEST TABLE - UPDATED WITH ALL COLUMNS -->
                     <!-- ========================================================= -->
+                    <form asp-action="Reports" method="get" class="card card-body bg-light mb-3">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-lg-8 col-md-8">
+                                <label for="searchTerm" class="form-label">Search this report</label>
+                                <input type="search" id="searchTerm" name="searchTerm" value="@searchTerm"
+                                       class="form-control" placeholder="Name, mobile, employee ID, branch, request #, role..." />
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                <a asp-action="Reports" class="btn btn-outline-secondary">Clear</a>
+                            </div>
+                        </div>
+                    </form>
+
                     <div class="table-responsive">
                         <table class="table table-hover table-striped" id="reportTable">
                             <thead>
@@ -152,7 +171,7 @@
                                     <th>Type</th>
                                     <th>Requested Role</th>
                                     <th>Access Type</th>
-                                    @if (userRole == "HOIT")
+                                    @if (showDistrictColumns)
                                     {
                                         <th>District</th>
                                         <th>System</th>
@@ -185,7 +204,7 @@
                                             <td><span>@request.RequestTypes</span></td>
                                             <td><span>@request.RequestedRole</span></td>
                                             <td><span>@request.AccessType</span></td>
-                                            @if (userRole == "HOIT")
+                                            @if (showDistrictColumns)
                                             {
                                                 <td><span class="badge bg-info">@request.DistrictCode</span></td>
                                                 <td><span>@request.SystemType</span></td>
@@ -199,7 +218,7 @@
                                 else
                                 {
                                     <tr>
-                                        <td colspan="15" class="text-center text-muted py-4">
+                                        <td colspan="@(showDistrictColumns ? 12 : 10)" class="text-center text-muted py-4">
                                             <i class="fas fa-inbox fa-3x d-block mb-2"></i>
                                             No requests found for this report.
                                         </td>
@@ -209,7 +228,7 @@
                         </table>
                     </div>
                     <div class="d-flex flex-column align-items-end mt-3">
-                        <small class="text-muted align-self-start">Showing @firstItem-@lastItem of @totalRequests requests</small>
+                        <small class="text-muted align-self-start">Showing @firstItem-@lastItem of @filteredRequestsCount matching requests</small>
                         @if (totalPages > 1)
                         {
                             <nav aria-label="Report pages">
@@ -221,13 +240,16 @@
                                     else
                                     {
                                         <li class="page-item">
-                                            <a class="page-link" asp-action="Reports" asp-route-page="@(currentPage - 1)">Previous</a>
+                                            <a class="page-link" asp-action="Reports" asp-route-page="@(currentPage - 1)"
+                                               asp-route-searchTerm="@searchTerm">Previous</a>
                                         </li>
                                     }
                                     @for (var pageNumber = pageStart; pageNumber <= pageEnd; pageNumber++)
                                     {
                                         <li class="page-item @(pageNumber == currentPage ? "active" : "")">
-                                            <a class="page-link" asp-action="Reports" asp-route-page="@pageNumber" aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
+                                            <a class="page-link" asp-action="Reports" asp-route-page="@pageNumber"
+                                               asp-route-searchTerm="@searchTerm"
+                                               aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
                                         </li>
                                     }
                                     @if (currentPage == totalPages)
@@ -237,7 +259,8 @@
                                     else
                                     {
                                         <li class="page-item">
-                                            <a class="page-link" asp-action="Reports" asp-route-page="@(currentPage + 1)">Next</a>
+                                            <a class="page-link" asp-action="Reports" asp-route-page="@(currentPage + 1)"
+                                               asp-route-searchTerm="@searchTerm">Next</a>
                                         </li>
                                     }
                                 </ul>
@@ -271,6 +294,27 @@
 <!-- ========================================================= -->
 @section Scripts {
     <script>
+        (function () {
+            var districtSelect = document.getElementById('districtCode');
+            var branchSelect = document.getElementById('branchCode');
+            if (!districtSelect || !branchSelect) return;
+
+            function filterBranches() {
+                var districtCode = districtSelect.value;
+                Array.prototype.forEach.call(branchSelect.options, function (option) {
+                    if (!option.value) return;
+                    option.disabled = districtCode !== '' && option.getAttribute('data-district') !== districtCode;
+                });
+
+                if (branchSelect.options[branchSelect.selectedIndex].disabled) {
+                    branchSelect.value = '';
+                }
+            }
+
+            districtSelect.addEventListener('change', filterBranches);
+            filterBranches();
+        })();
+
         function exportToCSV() {
             var table = document.getElementById('reportTable');
             if (!table) return;

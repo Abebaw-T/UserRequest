@@ -368,6 +368,14 @@
                                         }
                                     </a>
                                 </li>
+                            }
+
+                            @if (Context.Session.GetString("SystemRole") == "BranchManager" ||
+                                Context.Session.GetString("SystemRole") == "District" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_MB" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_CBS" ||
+                                Context.Session.GetString("SystemRole") == "HOIT_SYS")
+                            {
                                 <li class="nav-item">
                                     <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Reports" ? "active" : "")"
                                         asp-controller="Dashboard" asp-action="Reports">

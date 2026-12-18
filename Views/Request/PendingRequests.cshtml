@@ -4,6 +4,7 @@
     ViewData["Title"] = "Pending Requests";
     var currentRole = ViewBag.CurrentRole ?? "User";
     var currentFilter = ViewBag.SystemTypeFilter as string;
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
     var currentPage = (int)ViewBag.Page;
     var totalPages = (int)ViewBag.TotalPages;
     var totalCount = (int)ViewBag.TotalCount;
@@ -22,6 +23,24 @@
                     <h4 class="mb-0"><i class="fas fa-tasks"></i> Pending Requests</h4>
                 </div>
                 <div class="card-body">
+                    <form asp-controller="Request" asp-action="PendingRequests" method="get"
+                          class="row g-2 align-items-end mb-3">
+                        <input type="hidden" name="systemTypeFilter" value="@currentFilter" />
+                        <div class="col-md-8">
+                            <label for="pendingSearch" class="form-label">Search pending requests</label>
+                            <input type="search" id="pendingSearch" name="searchTerm" value="@searchTerm"
+                                   class="form-control"
+                                   placeholder="Name, mobile, employee ID, branch, request number, or role..." />
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <a asp-controller="Request" asp-action="PendingRequests"
+                               asp-route-systemTypeFilter="@currentFilter" class="btn btn-outline-secondary">Clear</a>
+                        </div>
+                    </form>
+
                     @if (currentRole?.ToString() == "HOIT")
                     {
                         <div class="row mb-3">
@@ -140,13 +159,16 @@
                                     else
                                     {
                                         <li class="page-item">
-                                            <a class="page-link" asp-action="PendingRequests" asp-route-page="@(currentPage - 1)" asp-route-systemTypeFilter="@currentFilter">Previous</a>
+                                            <a class="page-link" asp-action="PendingRequests" asp-route-page="@(currentPage - 1)"
+                                               asp-route-systemTypeFilter="@currentFilter" asp-route-searchTerm="@searchTerm">Previous</a>
                                         </li>
                                     }
                                     @for (var pageNumber = pageStart; pageNumber <= pageEnd; pageNumber++)
                                     {
                                         <li class="page-item @(pageNumber == currentPage ? "active" : "")">
-                                            <a class="page-link" asp-action="PendingRequests" asp-route-page="@pageNumber" asp-route-systemTypeFilter="@currentFilter" aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
+                                            <a class="page-link" asp-action="PendingRequests" asp-route-page="@pageNumber"
+                                               asp-route-systemTypeFilter="@currentFilter" asp-route-searchTerm="@searchTerm"
+                                               aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
                                         </li>
                                     }
                                     @if (currentPage == totalPages)
@@ -156,7 +178,8 @@
                                     else
                                     {
                                         <li class="page-item">
-                                            <a class="page-link" asp-action="PendingRequests" asp-route-page="@(currentPage + 1)" asp-route-systemTypeFilter="@currentFilter">Next</a>
+                                            <a class="page-link" asp-action="PendingRequests" asp-route-page="@(currentPage + 1)"
+                                               asp-route-systemTypeFilter="@currentFilter" asp-route-searchTerm="@searchTerm">Next</a>
                                         </li>
                                     }
                                 </ul>

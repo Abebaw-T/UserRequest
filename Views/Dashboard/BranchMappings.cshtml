@@ -7,6 +7,7 @@
     var currentPage = (int)ViewBag.Page;
     var totalPages = (int)ViewBag.TotalPages;
     var totalCount = (int)ViewBag.TotalCount;
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
     var pageSize = (int)ViewBag.PageSize;
     var firstItem = totalCount == 0 ? 0 : (currentPage - 1) * pageSize + 1;
     var lastItem = Math.Min(currentPage * pageSize, totalCount);
@@ -33,8 +34,23 @@
                 Add each branch with its official district code and name. Updating a branch's district also changes which District users can see requests for that branch.
             </div>
 
+            <form asp-action="BranchMappings" method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-md-8">
+                    <label for="branchMappingSearch" class="form-label">Search branch or district</label>
+                    <input type="search" id="branchMappingSearch" name="searchTerm" value="@searchTerm"
+                           class="form-control" placeholder="Branch code/name or district code/name..." />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <a asp-action="BranchMappings" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+
             <form asp-action="BranchMappings" method="post" class="mb-4">
                 <input type="hidden" name="page" value="@currentPage" />
+                <input type="hidden" name="searchTerm" value="@searchTerm" />
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                 <div class="row">
                     <div class="col-md-3 mb-3">
@@ -107,13 +123,16 @@
                             else
                             {
                                 <li class="page-item">
-                                    <a class="page-link" asp-action="BranchMappings" asp-route-page="@(currentPage - 1)">Previous</a>
+                                    <a class="page-link" asp-action="BranchMappings" asp-route-page="@(currentPage - 1)"
+                                       asp-route-searchTerm="@searchTerm">Previous</a>
                                 </li>
                             }
                             @for (var pageNumber = pageStart; pageNumber <= pageEnd; pageNumber++)
                             {
                                 <li class="page-item @(pageNumber == currentPage ? "active" : "")">
-                                    <a class="page-link" asp-action="BranchMappings" asp-route-page="@pageNumber" aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
+                                    <a class="page-link" asp-action="BranchMappings" asp-route-page="@pageNumber"
+                                       asp-route-searchTerm="@searchTerm"
+                                       aria-current="@(pageNumber == currentPage ? "page" : null)">@pageNumber</a>
                                 </li>
                             }
                             @if (currentPage == totalPages)
@@ -123,7 +142,8 @@
                             else
                             {
                                 <li class="page-item">
-                                    <a class="page-link" asp-action="BranchMappings" asp-route-page="@(currentPage + 1)">Next</a>
+                                    <a class="page-link" asp-action="BranchMappings" asp-route-page="@(currentPage + 1)"
+                                       asp-route-searchTerm="@searchTerm">Next</a>
                                 </li>
                             }
                         </ul>

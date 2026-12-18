@@ -266,7 +266,10 @@ namespace UserRequest.Controllers
         // PENDING REQUESTS
         // =========================================================
         [HttpGet]
-        public async Task<IActionResult> PendingRequests(string? systemTypeFilter = null, int page = 1)
+        public async Task<IActionResult> PendingRequests(
+            string? systemTypeFilter = null,
+            string? searchTerm = null,
+            int page = 1)
         {
             var userId = HttpContext.Session.GetInt32("UserId");
 
@@ -328,6 +331,52 @@ namespace UserRequest.Controllers
                     break;
             }
 
+            searchTerm = searchTerm?.Trim();
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                foreach (var term in searchTerm.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var hasRequestStatus = Enum.TryParse<RequestStatus>(term, true, out var requestStatus) &&
+                        Enum.IsDefined(typeof(RequestStatus), requestStatus);
+                    var hasApprovalLevel = Enum.TryParse<SystemRole>(term, true, out var approvalLevel) &&
+                        Enum.IsDefined(typeof(SystemRole), approvalLevel);
+                    var hasSystemType = Enum.TryParse<SystemType>(term, true, out var systemType) &&
+                        Enum.IsDefined(typeof(SystemType), systemType);
+                    if (!hasSystemType && string.Equals(term, "mobile", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasSystemType = true;
+                        systemType = SystemType.MobileBanking;
+                    }
+
+                    pendingQuery = pendingQuery.Where(r =>
+                        r.RequestNumber.Contains(term) ||
+                        r.FirstName.Contains(term) ||
+                        r.FathersName.Contains(term) ||
+                        r.GFatherName.Contains(term) ||
+                        r.EmployeeId.Contains(term) ||
+                        r.PhoneNumber.Contains(term) ||
+                        r.BranchCode.Contains(term) ||
+                        r.BranchName.Contains(term) ||
+                        r.RequestTypes.Contains(term) ||
+                        r.RequestedRole.Contains(term) ||
+                        (r.DistrictCode != null && r.DistrictCode.Contains(term)) ||
+                        (hasRequestStatus && r.Status == requestStatus) ||
+                        (hasApprovalLevel && r.CurrentLevel == approvalLevel) ||
+                        (hasSystemType && r.SystemType == systemType) ||
+                        (r.Requester != null &&
+                            (r.Requester.FirstName.Contains(term) ||
+                             r.Requester.FathersName.Contains(term) ||
+                             r.Requester.GFatherName.Contains(term) ||
+                             r.Requester.EmployeeId.Contains(term) ||
+                             r.Requester.PhoneNumber.Contains(term) ||
+                             r.Requester.Email.Contains(term) ||
+                             r.Requester.BranchCode.Contains(term) ||
+                             r.Requester.BranchName.Contains(term) ||
+                             (r.Requester.DistrictCode != null && r.Requester.DistrictCode.Contains(term)) ||
+                             (r.Requester.DistrictName != null && r.Requester.DistrictName.Contains(term)))));
+                }
+            }
+
             var totalCount = await pendingQuery.CountAsync();
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
             page = Math.Clamp(page, 1, totalPages);
@@ -344,6 +393,7 @@ namespace UserRequest.Controllers
             ViewBag.UserBranch = currentUser.BranchCode;
             ViewBag.CurrentRole = role;
             ViewBag.SystemTypeFilter = systemTypeFilter;
+            ViewBag.SearchTerm = searchTerm;
             ViewBag.Page = page;
             ViewBag.PageSize = PageSize;
             ViewBag.TotalPages = totalPages;

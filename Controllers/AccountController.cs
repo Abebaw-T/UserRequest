@@ -15,15 +15,18 @@ namespace UserRequest.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly ILogger<AccountController> _logger;
+        private readonly IWebHostEnvironment _environment;
 
         public AccountController(
             ApplicationDbContext context,
             IConfiguration configuration,
-            ILogger<AccountController> logger)
+            ILogger<AccountController> logger,
+            IWebHostEnvironment environment)
         {
             _context = context;
             _configuration = configuration;
             _logger = logger;
+            _environment = environment;
         }
 
         [HttpGet]
@@ -301,22 +304,17 @@ namespace UserRequest.Controllers
             var username = settings["Username"];
             var password = settings["Password"];
             var fromAddress = settings["FromAddress"];
-            var publicBaseUrl = settings["PublicBaseUrl"];
+            var publicBaseUrl = ResolvePublicBaseUrl(settings["PublicBaseUrl"]);
 
             if (string.IsNullOrWhiteSpace(host) ||
                 string.IsNullOrWhiteSpace(username) ||
                 string.IsNullOrWhiteSpace(password) ||
-                string.IsNullOrWhiteSpace(fromAddress) ||
-                string.IsNullOrWhiteSpace(publicBaseUrl))
+                string.IsNullOrWhiteSpace(fromAddress))
             {
                 throw new InvalidOperationException("Required SMTP settings are missing.");
             }
 
-            if (!Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var baseUri) ||
-                (baseUri.Scheme != Uri.UriSchemeHttps && baseUri.Scheme != Uri.UriSchemeHttp))
-            {
-                throw new InvalidOperationException("The public application URL is invalid.");
-            }
+            var baseUri = new Uri(publicBaseUrl);
 
             if (!int.TryParse(settings["Port"], out var port) || port is < 1 or > 65535)
             {
@@ -345,6 +343,52 @@ namespace UserRequest.Controllers
             };
 
             await client.SendMailAsync(message);
+        }
+
+        private string ResolvePublicBaseUrl(string? configuredUrl)
+        {
+            var renderUrl = _configuration["RENDER_EXTERNAL_URL"];
+            var publicBaseUrl = configuredUrl;
+            var configuredUrlIsLoopback =
+                Uri.TryCreate(configuredUrl, UriKind.Absolute, out var configuredUri) &&
+                configuredUri.IsLoopback;
+
+            if (string.IsNullOrWhiteSpace(publicBaseUrl))
+            {
+                publicBaseUrl = renderUrl;
+            }
+            else if (configuredUrlIsLoopback &&
+                     !string.IsNullOrWhiteSpace(renderUrl))
+            {
+                publicBaseUrl = renderUrl;
+            }
+
+            if (_environment.IsDevelopment() &&
+                string.IsNullOrWhiteSpace(renderUrl) &&
+                (string.IsNullOrWhiteSpace(configuredUrl) || configuredUrlIsLoopback) &&
+                Uri.TryCreate(
+                    $"{Request.Scheme}://{Request.Host}",
+                    UriKind.Absolute,
+                    out var requestUri) &&
+                requestUri.IsLoopback &&
+                (requestUri.Scheme == Uri.UriSchemeHttps || requestUri.Scheme == Uri.UriSchemeHttp))
+            {
+                return requestUri.GetLeftPart(UriPartial.Authority);
+            }
+
+            if (!Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var baseUri) ||
+                (baseUri.Scheme != Uri.UriSchemeHttps && baseUri.Scheme != Uri.UriSchemeHttp))
+            {
+                throw new InvalidOperationException("The public application URL is missing or invalid.");
+            }
+
+            if (baseUri.IsLoopback && !_environment.IsDevelopment())
+            {
+                throw new InvalidOperationException(
+                    "Email:PublicBaseUrl must use the public application URL outside development.");
+            }
+
+            return baseUri.GetLeftPart(UriPartial.Authority);
         }
 
         private async Task ClearPasswordResetTokenAsync(User user)
